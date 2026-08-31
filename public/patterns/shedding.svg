@@ -1,0 +1,12 @@
+<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="55" rx="38" ry="45" fill="#f5f0eb"/>
+  <path d="M22 55 Q22 15 60 12 Q98 15 98 55" fill="#2d2d2d"/>
+  <!-- Falling hair strands -->
+  <path d="M30 45 Q25 60 28 72" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M90 45 Q95 58 92 70" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M50 95 Q48 108 50 118" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M70 95 Q72 108 70 118" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="48" cy="62" rx="5" ry="6" fill="#e8d5c4"/>
+  <ellipse cx="72" cy="62" rx="5" ry="6" fill="#e8d5c4"/>
+  <path d="M50 78 Q60 84 70 78" stroke="#c4a882" stroke-width="2" fill="none"/>
+</svg>
