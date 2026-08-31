@@ -2,25 +2,14 @@
 import { useState } from "react"
 import { HabitData, SmokingSeverity, WashFrequency } from "@/lib/types"
 import VoiceInput from "./VoiceInput"
+import { Cigarette, Wine, Droplets, ShowerHead, Scissors, Sparkles } from "lucide-react"
 
 interface Props {
   onAnswer: (habits: HabitData) => void
   defaultValue?: HabitData
 }
 
-type HabitStep =
-  | "smoking"
-  | "smoking_severity"
-  | "alcohol"
-  | "hard_water"
-  | "wash_frequency"
-  | "heating_tools"
-  | "salon"
-  | "salon_detail"
-  | "done"
-
 export default function HabitsFlow({ onAnswer, defaultValue }: Props) {
-  const [step, setStep] = useState<HabitStep>("smoking")
   const [data, setData] = useState<HabitData>(
     defaultValue ?? {
       smoking: false,
@@ -33,252 +22,150 @@ export default function HabitsFlow({ onAnswer, defaultValue }: Props) {
   )
 
   function update(partial: Partial<HabitData>) {
+    if (typeof window !== "undefined" && window.navigator?.vibrate) {
+      window.navigator.vibrate(30)
+    }
     setData((prev) => ({ ...prev, ...partial }))
   }
 
-  function YesNoButtons({
-    onYes,
-    onNo,
-  }: {
-    onYes: () => void
-    onNo: () => void
-  }) {
+  // Helper for rendering snappy Yes/No inline toggles
+  function InlineToggle({ label, icon, value, onChange, subtitle }: any) {
     return (
-      <div className="flex gap-4 w-full">
-        <button
-          onClick={onYes}
-          className="flex-1 h-20 rounded-2xl text-xl font-bold border-2 border-zinc-200 bg-white text-zinc-700 hover:border-zinc-800 active:scale-95 transition-all"
-        >
-          Haan ✓
-        </button>
-        <button
-          onClick={onNo}
-          className="flex-1 h-20 rounded-2xl text-xl font-bold border-2 border-zinc-200 bg-white text-zinc-700 hover:border-zinc-800 active:scale-95 transition-all"
-        >
-          Nahi ✗
-        </button>
+      <div className={`p-4 rounded-2xl border-2 transition-colors ${value ? "border-zinc-800 bg-zinc-50" : "border-zinc-100 bg-white"}`}>
+        <div className="flex justify-between items-center cursor-pointer" onClick={() => onChange(!value)}>
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-xl ${value ? "bg-zinc-800 text-white" : "bg-zinc-100 text-zinc-500"}`}>
+              {icon}
+            </div>
+            <div>
+              <p className="font-semibold text-zinc-800">{label}</p>
+              {subtitle && <p className="text-xs text-zinc-500">{subtitle}</p>}
+            </div>
+          </div>
+          <div className={`w-12 h-6 rounded-full p-1 transition-colors ${value ? "bg-zinc-800" : "bg-zinc-200"}`}>
+            <div className={`w-4 h-4 rounded-full bg-white transition-transform ${value ? "translate-x-6" : "translate-x-0"}`} />
+          </div>
+        </div>
       </div>
     )
   }
 
-  // Step: Smoking
-  if (step === "smoking") {
-    return (
-      <div className="flex flex-col gap-6 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 1 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Kya aap smoking karte hain?
-        </h2>
-        <YesNoButtons
-          onYes={() => {
-            update({ smoking: true })
-            setStep("smoking_severity")
-          }}
-          onNo={() => {
-            update({ smoking: false, smoking_severity: undefined })
-            setStep("alcohol")
-          }}
-        />
-      </div>
-    )
-  }
+  const isValid = data.hair_wash_frequency !== null // Wash frequency is the only strictly required non-boolean
 
-  // Step: Smoking severity
-  if (step === "smoking_severity") {
-    const options: SmokingSeverity[] = [
-      "Mild <5/day",
-      "Moderate 5-10/day",
-      "Severe >10/day",
-    ]
-    return (
-      <div className="flex flex-col gap-6 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 1 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Din mein kitne cigarettes?
-        </h2>
-        <div className="flex flex-col gap-3">
-          {options.map((opt) => (
+  return (
+    <div className="flex flex-col gap-4 w-full pb-20 animate-in fade-in duration-300">
+      
+      {/* 1. Wash Frequency (Required Selection) */}
+      <div className="p-4 rounded-2xl border-2 border-zinc-100 bg-white">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-xl bg-zinc-100 text-zinc-500"><ShowerHead size={20}/></div>
+          <p className="font-semibold text-zinc-800">Baal kitni baar dhote hain?</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {(["Daily", "Alternate Days", "Weekly"] as WashFrequency[]).map((opt) => (
             <button
               key={opt}
-              onClick={() => {
-                update({ smoking_severity: opt })
-                setStep("alcohol")
-              }}
-              className="w-full min-h-[56px] px-5 py-3 rounded-2xl text-left text-base font-medium border-2 border-zinc-200 bg-white text-zinc-800 hover:border-zinc-800 active:scale-95 transition-all"
+              onClick={() => update({ hair_wash_frequency: opt })}
+              className={`px-4 py-2 rounded-xl text-sm font-medium border-2 transition-all active:scale-95 ${
+                data.hair_wash_frequency === opt ? "border-zinc-800 bg-zinc-800 text-white" : "border-zinc-100 hover:border-zinc-300 text-zinc-600"
+              }`}
             >
               {opt}
             </button>
           ))}
         </div>
       </div>
-    )
-  }
 
-  // Step: Alcohol
-  if (step === "alcohol") {
-    return (
-      <div className="flex flex-col gap-6 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 2 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Kya aap alcohol lete hain?
-        </h2>
-        <YesNoButtons
-          onYes={() => {
-            update({ alcohol: true })
-            setStep("hard_water")
-          }}
-          onNo={() => {
-            update({ alcohol: false })
-            setStep("hard_water")
-          }}
+      {/* 2. Hard Water */}
+      <InlineToggle 
+        label="Hard Water (Khara pani)" 
+        subtitle="Borewell ya tanker water"
+        icon={<Droplets size={20}/>} 
+        value={data.hard_water} 
+        onChange={(val: boolean) => update({ hard_water: val })} 
+      />
+
+      {/* 3. Smoking */}
+      <div className="flex flex-col gap-2">
+        <InlineToggle 
+          label="Smoking" 
+          icon={<Cigarette size={20}/>} 
+          value={data.smoking} 
+          onChange={(val: boolean) => update({ smoking: val, smoking_severity: undefined })} 
         />
+        {data.smoking && (
+          <div className="ml-4 pl-4 border-l-2 border-zinc-200 py-2 flex flex-col gap-2 animate-in slide-in-from-top-2 duration-200">
+            <p className="text-sm font-medium text-zinc-600">Din mein kitne?</p>
+            <div className="flex flex-wrap gap-2">
+              {(["Mild <5/day", "Moderate 5-10/day", "Severe >10/day"] as SmokingSeverity[]).map((opt) => (
+                <button
+                  key={opt}
+                  onClick={() => update({ smoking_severity: opt })}
+                  className={`px-3 py-2 rounded-xl text-sm font-medium border-2 transition-all ${
+                    data.smoking_severity === opt ? "border-zinc-800 bg-zinc-100 text-zinc-900" : "border-zinc-100 text-zinc-600"
+                  }`}
+                >
+                  {opt.split(" ")[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    )
-  }
 
-  // Step: Hard water
-  if (step === "hard_water") {
-    return (
-      <div className="flex flex-col gap-6 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 3 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Ghar mein hard water se baal dhote hain?
-        </h2>
-        <p className="text-zinc-400 text-sm -mt-3">
-          Hard water mein minerals zyada hote hain — usually bore well ya tanker water
-        </p>
-        <YesNoButtons
-          onYes={() => {
-            update({ hard_water: true })
-            setStep("wash_frequency")
-          }}
-          onNo={() => {
-            update({ hard_water: false })
-            setStep("wash_frequency")
-          }}
+      {/* 4. Alcohol */}
+      <InlineToggle 
+        label="Alcohol" 
+        icon={<Wine size={20}/>} 
+        value={data.alcohol} 
+        onChange={(val: boolean) => update({ alcohol: val })} 
+      />
+
+      {/* 5. Heating Tools */}
+      <InlineToggle 
+        label="Heating / Styling Tools" 
+        subtitle="Dryer, straightener, etc."
+        icon={<Scissors size={20}/>} 
+        value={data.heating_tools_styling_chemicals} 
+        onChange={(val: boolean) => update({ heating_tools_styling_chemicals: val })} 
+      />
+
+      {/* 6. Salon Treatments */}
+      <div className="flex flex-col gap-2">
+        <InlineToggle 
+          label="Salon Treatments" 
+          subtitle="Keratin, smoothening, etc."
+          icon={<Sparkles size={20}/>} 
+          value={data.salon_treatments} 
+          onChange={(val: boolean) => update({ salon_treatments: val, salon_treatment_detail: undefined })} 
         />
+        {data.salon_treatments && (
+          <div className="ml-4 pl-4 border-l-2 border-zinc-200 py-2 flex flex-col gap-3 animate-in slide-in-from-top-2 duration-200">
+            <VoiceInput
+              onTranscript={(text) => update({ salon_treatment_detail: text })}
+              placeholder="Kaunsa treatment?"
+            />
+            <textarea
+              value={data.salon_treatment_detail ?? ""}
+              onChange={(e) => update({ salon_treatment_detail: e.target.value })}
+              placeholder="e.g. Keratin treatment, 3 months ago"
+              className="w-full border-2 border-zinc-200 rounded-2xl p-3 text-sm resize-none h-20 focus:border-zinc-800 outline-none"
+            />
+          </div>
+        )}
       </div>
-    )
-  }
 
-  // Step: Wash frequency
-  if (step === "wash_frequency") {
-    const options: WashFrequency[] = ["Daily", "Alternate Days", "Weekly"]
-    return (
-      <div className="flex flex-col gap-6 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 4 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Baal kitni baar dhote hain?
-        </h2>
-        <div className="flex flex-col gap-3">
-          {options.map((opt) => (
-            <button
-              key={opt}
-              onClick={() => {
-                update({ hair_wash_frequency: opt })
-                setStep("heating_tools")
-              }}
-              className="w-full min-h-[56px] px-5 py-3 rounded-2xl text-left text-base font-medium border-2 border-zinc-200 bg-white text-zinc-800 hover:border-zinc-800 active:scale-95 transition-all"
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      </div>
-    )
-  }
-
-  // Step: Heating tools
-  if (step === "heating_tools") {
-    return (
-      <div className="flex flex-col gap-6 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 5 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Hair dryer, straightener, ya chemical treatments use karte hain?
-        </h2>
-        <YesNoButtons
-          onYes={() => {
-            update({ heating_tools_styling_chemicals: true })
-            setStep("salon")
-          }}
-          onNo={() => {
-            update({ heating_tools_styling_chemicals: false })
-            setStep("salon")
-          }}
-        />
-      </div>
-    )
-  }
-
-  // Step: Salon treatments
-  if (step === "salon") {
-    return (
-      <div className="flex flex-col gap-6 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 6 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Koi salon treatment liya hai? (keratin, rebonding, smoothening)
-        </h2>
-        <YesNoButtons
-          onYes={() => {
-            update({ salon_treatments: true })
-            setStep("salon_detail")
-          }}
-          onNo={() => {
-            update({ salon_treatments: false })
-            onAnswer({ ...data, salon_treatments: false })
-          }}
-        />
-      </div>
-    )
-  }
-
-  // Step: Salon detail
-  if (step === "salon_detail") {
-    return (
-      <div className="flex flex-col gap-4 w-full">
-        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wide">
-          Habits · 6 of 6
-        </p>
-        <h2 className="text-2xl font-bold text-zinc-800">
-          Kaunsa treatment? Bol do ya type karo.
-        </h2>
-        <VoiceInput
-          onTranscript={(text) =>
-            update({ salon_treatment_detail: text })
-          }
-          placeholder="Voice se bolo"
-        />
-        <textarea
-          value={data.salon_treatment_detail ?? ""}
-          onChange={(e) =>
-            update({ salon_treatment_detail: e.target.value })
-          }
-          placeholder="e.g. Keratin treatment, 3 months ago"
-          className="w-full border-2 border-zinc-200 rounded-2xl p-4 text-base resize-none h-24 focus:border-zinc-800 outline-none"
-        />
+      {/* Sticky Bottom Action */}
+      <div className="fixed bottom-0 left-0 w-full p-4 bg-gradient-to-t from-white via-white to-transparent">
         <button
-          onClick={() => onAnswer(data)}
-          className="w-full h-14 rounded-2xl bg-zinc-800 text-white text-lg font-medium"
+          onClick={() => isValid && onAnswer(data)}
+          disabled={!isValid}
+          className="w-full max-w-lg mx-auto block h-14 rounded-2xl bg-zinc-900 text-white text-lg font-medium active:scale-95 transition-all shadow-xl disabled:opacity-30"
         >
-          Next →
+          Confirm Habits →
         </button>
       </div>
-    )
-  }
 
-  return null
+    </div>
+  )
 }

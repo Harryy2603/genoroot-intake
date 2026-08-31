@@ -37,7 +37,6 @@ export default function DoctorSummary({ formData, onBack }: Props) {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* Header */}
-      // Replace the existing Header section with this:
       <div className="px-5 pt-10 pb-6 flex flex-col items-center text-center gap-4">
         <div className="max-w-lg mx-auto w-full flex flex-col items-center gap-4">
           {/* Celebration moment */}

@@ -8,7 +8,8 @@ interface Props {
   onAnswer: (values: string[]) => void
   defaultValue?: string[]
   exclusiveOption?: string
-  illustrations?: Record<string, string> 
+  illustrations?: Record<string, string>
+}
 
 export default function MultiSelect({
   options,
@@ -20,6 +21,10 @@ export default function MultiSelect({
   const [selected, setSelected] = useState<string[]>(defaultValue)
 
   function toggle(option: string) {
+    if (typeof window !== "undefined" && window.navigator?.vibrate) {
+      window.navigator.vibrate(30) 
+    }
+
     if (option === exclusiveOption) {
       setSelected(selected.includes(option) ? [] : [option])
       return
@@ -34,14 +39,14 @@ export default function MultiSelect({
 
   const isValid = selected.length > 0
   const hasIllustrations = !!illustrations
+  
+  const buttonText = selected.length > 0 
+    ? `Confirm ${selected.length} selection${selected.length > 1 ? 's' : ''} →`
+    : "Next →"
 
   return (
-    <div className="flex flex-col gap-3 w-full">
-      {/* Grid layout for illustrated options */}
-      <div className={hasIllustrations
-        ? "grid grid-cols-2 gap-3"
-        : "flex flex-wrap gap-2"
-      }>
+    <div className="flex flex-col gap-5 w-full">
+      <div className={hasIllustrations ? "grid grid-cols-2 gap-3" : "flex flex-wrap gap-2"}>
         {options.map((option) => {
           const isSelected = selected.includes(option)
           const imgSrc = illustrations?.[option]
@@ -51,25 +56,20 @@ export default function MultiSelect({
               <button
                 key={option}
                 onClick={() => toggle(option)}
-                className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all active:scale-95
+                className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all duration-200 active:scale-95
                   ${isSelected
-                    ? "border-zinc-800 bg-zinc-50"
+                    ? "border-zinc-800 bg-zinc-50 shadow-sm"
                     : "border-zinc-200 bg-white hover:border-zinc-400"
                   }`}
               >
-                <Image
-                  src={imgSrc}
-                  alt={option}
-                  width={80}
-                  height={66}
-                  className="w-full max-w-[80px]"
-                />
-                <span className={`text-xs font-medium text-center leading-tight
-                  ${isSelected ? "text-zinc-800" : "text-zinc-500"}`}>
+                <Image src={imgSrc} alt={option} width={80} height={66} className="w-full max-w-[80px]" />
+                <span className={`text-xs font-medium text-center leading-tight transition-colors ${isSelected ? "text-zinc-800" : "text-zinc-500"}`}>
                   {option}
                 </span>
                 {isSelected && (
-                  <span className="text-xs text-zinc-800 font-bold">✓</span>
+                  <div className="absolute top-2 right-2 bg-zinc-800 text-white rounded-full p-0.5 animate-in zoom-in">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </div>
                 )}
               </button>
             )
@@ -78,25 +78,27 @@ export default function MultiSelect({
             <button
               key={option}
               onClick={() => toggle(option)}
-              className={`px-4 py-3 rounded-2xl text-sm font-medium border-2 transition-all active:scale-95 text-left
+              className={`px-5 py-3 rounded-2xl text-sm font-medium border-2 transition-all duration-200 active:scale-95 text-left
                 ${isSelected
-                  ? "border-zinc-800 bg-zinc-800 text-white"
+                  ? "border-zinc-800 bg-zinc-800 text-white shadow-md scale-[0.98]"
                   : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
                 }`}
             >
-              {option}
+              {option} {isSelected && "✓"}
             </button>
           )
         })}
       </div>
 
-      <Button
-        onClick={() => isValid && onAnswer(selected)}
-        disabled={!isValid}
-        className="w-full h-14 text-lg rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 mt-2"
-      >
-        Next →
-      </Button>
+      <div className="pt-2 sticky bottom-4 bg-white/80 backdrop-blur-sm z-10 rounded-2xl">
+        <Button
+          onClick={() => isValid && onAnswer(selected)}
+          disabled={!isValid}
+          className="w-full h-14 text-lg font-medium rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30 shadow-lg transition-all"
+        >
+          {buttonText}
+        </Button>
+      </div>
     </div>
   )
 }
