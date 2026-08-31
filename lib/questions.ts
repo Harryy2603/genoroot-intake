@@ -1,24 +1,41 @@
-import { FormData } from "./types"
+import { FormData } from "./types";
 
 // All question IDs in the app
 export type QuestionId =
-  | "q1" | "q2" | "q3" | "q4"        // Section A
-  | "q5"                               // Section B start
-  | "q_sex"                            // Silent demographic inference
-  | "q6" | "q7"                        // Female only
-  | "q8" | "q9"                        // Section B end
-  | "q10" | "q11"                      // Section C
-  | "q12" | "q13" | "q14"              // Section D
-  | "q15" | "q16"                      // Section E
-  | "summary"                          // Final screen
+  | "q1"
+  | "q2"
+  | "q3"
+  | "q4"
+  | "q5"
+  | "q_sex"
+  | "q6"
+  | "q7"
+  | "q8"
+  | "q9"
+  | "q10"
+  | "q11"
+  | "q12" // Now handles both products and procedures
+  | "q14"
+  | "q15"
+  | "q16"
+  | "summary"; // Final screen
 
 export interface Question {
-  id: QuestionId
-  section: string
-  hinglish: string
-  english: string
-  type: "number" | "single" | "multi" | "yesno" | "habits" | "products" | "procedures" | "voice" | "summary"
-  options?: string[]
+  id: QuestionId;
+  section: string;
+  hinglish: string;
+  english: string;
+  type:
+    | "number"
+    | "single"
+    | "multi"
+    | "yesno"
+    | "habits"
+    | "products"
+    | "procedures"
+    | "voice"
+    | "summary";
+  options?: string[];
 }
 
 export const QUESTIONS: Question[] = [
@@ -69,7 +86,8 @@ export const QUESTIONS: Question[] = [
     id: "q5",
     section: "B",
     hinglish: "Koi diagnosed condition hai? Jo bhi apply ho select karein.",
-    english: "Do you have any diagnosed health conditions? Select all that apply.",
+    english:
+      "Do you have any diagnosed health conditions? Select all that apply.",
     type: "multi",
     options: [
       "PCOS/PCOD",
@@ -122,7 +140,8 @@ export const QUESTIONS: Question[] = [
     id: "q10",
     section: "C",
     hinglish: "Last 6 months mein kuch hua? Jo bhi sahi ho select karein.",
-    english: "Did any of these happen in the past 6 months? Select all that apply.",
+    english:
+      "Did any of these happen in the past 6 months? Select all that apply.",
     type: "multi",
     options: [
       "Crash dieting or major weight loss",
@@ -142,22 +161,17 @@ export const QUESTIONS: Question[] = [
   {
     id: "q12",
     section: "D",
-    hinglish: "Kaunse hair products use kiye hain?",
-    english: "Which hair products have you used?",
-    type: "products",
-  },
-  {
-    id: "q13",
-    section: "D",
-    hinglish: "Koi clinic treatment karaya hai?",
-    english: "Have you had any in-clinic hair treatments?",
-    type: "procedures",
+    hinglish: "Kaunse hair products aur clinic treatments try kiye hain?",
+    english: "What hair products and clinic treatments have you tried? You can record your voice.",
+    type: "voice", 
   },
   {
     id: "q14",
     section: "D",
-    hinglish: "Kisi bhi treatment se koi bura reaction hua ya result nahi aaya?",
-    english: "Have you had any side effects or poor response to past treatments?",
+    hinglish:
+      "Kisi bhi treatment se koi bura reaction hua ya result nahi aaya?",
+    english:
+      "Have you had any side effects or poor response to past treatments?",
     type: "yesno",
   },
   {
@@ -171,68 +185,95 @@ export const QUESTIONS: Question[] = [
   {
     id: "q16",
     section: "E",
-    hinglish: "Kya aap sample collection aur genetic analysis ke liye consent dete hain?",
+    hinglish:
+      "Kya aap sample collection aur genetic analysis ke liye consent dete hain?",
     english: "Do you consent to sample collection and genetic analysis?",
     type: "yesno",
   },
-]
+];
 
 export function inferGender(formData: FormData): boolean | null {
-  const conditions = formData.diagnosed_conditions
-  if (conditions.includes("PCOS/PCOD")) return true
-  return null // ambiguous — need to ask
+  const conditions = formData.diagnosed_conditions;
+  if (conditions.includes("PCOS/PCOD")) return true;
+  return null; // ambiguous — need to ask
 }
 
 export function getNextQuestion(
   currentId: QuestionId,
-  formData: FormData
+  formData: FormData,
 ): QuestionId {
   switch (currentId) {
-    case "q1": return "q2"
-    case "q2": return "q3"
-    case "q3": return "q4"
-    case "q4": return "q5"
+    case "q1":
+      return "q2";
+    case "q2":
+      return "q3";
+    case "q3":
+      return "q4";
+    case "q4":
+      return "q5";
 
     case "q5": {
-      const inferred = inferGender(formData)
+      const inferred = inferGender(formData);
       if (inferred === true) {
-        return "q6" // Known female -> skip demographic question
+        return "q6"; // Known female -> skip demographic question
       }
-      return "q_sex" // Ambiguous -> ask demographic gently
+      return "q_sex"; // Ambiguous -> ask demographic gently
     }
 
     case "q_sex": {
-      if (formData._isFemaleConfirmed === true) return "q6"
-      return "q8" // Known male -> skip Q6 and Q7 entirely
+      if (formData._isFemaleConfirmed === true) return "q6";
+      return "q8"; // Known male -> skip Q6 and Q7 entirely
     }
 
-    case "q6": return "q7"
-    case "q7": return "q8"
-    case "q8": return "q9"
-    case "q9": return "q10"
-    case "q10": return "q11"
-    case "q11": return "q12"
-    case "q12": return "q13"
-    case "q13": return "q14"
-    case "q14": return "q15"
-    case "q15": return "q16"
-    case "q16": return "summary"
-    default: return "summary"
+    case "q6":
+      return "q7";
+    case "q7":
+      return "q8";
+    case "q8":
+      return "q9";
+    case "q9":
+      return "q10";
+    case "q10":
+      return "q11";
+    case "q11":
+      return "q12";
+    case "q12":
+      return "q14";
+    case "q14":
+      return "q15";
+    case "q15":
+      return "q16";
+    case "q16":
+      return "summary";
+    default:
+      return "summary";
   }
 }
 
 const QUESTION_ORDER: QuestionId[] = [
-  "q1", "q2", "q3", "q4", "q5",
-  "q_sex", "q6", "q7",
-  "q8", "q9", "q10", "q11",
-  "q12", "q13", "q14", "q15", "q16",
-  "summary"
-]
+  "q1",
+  "q2",
+  "q3",
+  "q4",
+  "q5",
+  "q_sex",
+  "q6",
+  "q7",
+  "q8",
+  "q9",
+  "q10",
+  "q11",
+  "q12",
+  "q14",
+  "q15",
+  "q16",
+  "summary",
+];
 
 export function getProgress(currentId: QuestionId): number {
-  const index = QUESTION_ORDER.indexOf(currentId)
-  if (index === -1) return 0
-  return Math.round((index / (QUESTION_ORDER.length - 1)) * 100)
+  const index = QUESTION_ORDER.indexOf(currentId);
+  if (index === -1) return 0;
+  return Math.round((index / (QUESTION_ORDER.length - 1)) * 100);
 }
 
 export const SECTION_LABELS: Record<string, string> = {
@@ -241,4 +282,4 @@ export const SECTION_LABELS: Record<string, string> = {
   C: "Lifestyle",
   D: "Treatments",
   E: "Sample & Consent",
-}
+};

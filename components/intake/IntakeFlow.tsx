@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { FormData, initialFormData } from "@/lib/types";
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion";
 import {
   QuestionId,
   QUESTIONS,
@@ -16,8 +16,7 @@ import SingleSelect from "./questions/SingleSelect";
 import MultiSelect from "./questions/MultiSelect";
 import YesNo from "./questions/YesNo";
 import HabitsFlow from "./questions/HabitsFlow";
-import ProductsFlow from "./questions/ProductsFlow";
-import ProceduresFlow from "./questions/ProceduresFlow";
+import AITreatmentsFlow from "./questions/AITreatmentsFlow";
 import DoctorSummary from "../summary/DoctorSummary";
 
 export default function IntakeFlow() {
@@ -147,7 +146,9 @@ export default function IntakeFlow() {
               const updated = {
                 ...formData,
                 diagnosed_conditions: vals as any,
-                _isFemaleConfirmed: hasPCOS ? true : formData._isFemaleConfirmed,
+                _isFemaleConfirmed: hasPCOS
+                  ? true
+                  : formData._isFemaleConfirmed,
               };
               updateForm(updated);
               advance(updated, vals);
@@ -160,7 +161,13 @@ export default function IntakeFlow() {
         return (
           <SingleSelect
             options={question.options!}
-            defaultValue={formData._isFemaleConfirmed ? "Female" : formData._isFemaleConfirmed === false ? "Male" : null}
+            defaultValue={
+              formData._isFemaleConfirmed
+                ? "Female"
+                : formData._isFemaleConfirmed === false
+                  ? "Male"
+                  : null
+            }
             onAnswer={(val) => {
               const updated = {
                 ...formData,
@@ -225,7 +232,7 @@ export default function IntakeFlow() {
       // THE TASTE LOGIC: CROSS-POLLINATION
       case "q10":
         const inferredTriggers: string[] = [];
-        
+
         // If they had postpartum hair loss recently, we automatically infer stress/trauma
         if (formData.pregnancy_related === "Postpartum <1 year") {
           inferredTriggers.push("High stress or emotional trauma");
@@ -258,22 +265,10 @@ export default function IntakeFlow() {
 
       case "q12":
         return (
-          <ProductsFlow
-            defaultValue={formData.products}
-            onAnswer={(products) => {
-              const updated = { ...formData, products };
-              updateForm(updated);
-              advance(updated);
-            }}
-          />
-        );
-
-      case "q13":
-        return (
-          <ProceduresFlow
-            defaultValue={formData.procedures}
-            onAnswer={(procedures) => {
-              const updated = { ...formData, procedures };
+          <AITreatmentsFlow
+            onAnswer={(products, procedures) => {
+              // We populate BOTH sections from ONE single AI voice component
+              const updated = { ...formData, products, procedures };
               updateForm(updated);
               advance(updated);
             }}
