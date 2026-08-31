@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
         Authorization: `Bearer ${process.env.ANTHROPIC_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "llama-3.1-70b-versatile", 
+        model: "openai/gpt-oss-120b", 
         temperature: 0,
         response_format: { type: "json_object" },
         messages: [
