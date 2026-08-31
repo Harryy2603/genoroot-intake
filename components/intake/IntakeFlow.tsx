@@ -7,7 +7,6 @@ import {
   QUESTIONS,
   getNextQuestion,
   getProgress,
-  inferGender,
 } from "@/lib/questions";
 import EmpathyToast from "./EmpathyToast";
 import { getEmpathyMessage } from "@/lib/empathy";
@@ -33,7 +32,6 @@ export default function IntakeFlow() {
   }
 
   function advance(updatedData: FormData, answer?: any) {
-    // Check for empathy message
     if (answer !== undefined) {
       const msg = getEmpathyMessage(currentId, answer);
       if (msg) {
@@ -74,65 +72,10 @@ export default function IntakeFlow() {
     return <DoctorSummary formData={formData} onBack={goBack} />;
   }
 
-  if (currentId === "q_female_check") {
-    return (
-      <QuestionCard
-        section="B"
-        progress={progress}
-        ttsText="Do questions about periods or pregnancy apply to you?"
-      >
-        <div className="flex flex-col gap-6 w-full">
-          <h2 className="text-2xl font-bold text-zinc-800">
-            Kya periods ya pregnancy se related questions aap par apply hote
-            hain?
-          </h2>
-          <p className="text-zinc-400 text-sm -mt-3">
-            Yeh sirf relevant questions skip karne ke liye pooch rahe hain.
-          </p>
-          <div className="flex gap-4 w-full">
-            <button
-              onClick={() => {
-                const updated = {
-                  ...formData,
-                  _isFemaleConfirmed: true,
-                  _askedFemaleQuestion: true,
-                };
-                updateForm(updated);
-                advance(updated);
-              }}
-              className="flex-1 h-20 rounded-2xl text-xl font-bold border-2 border-zinc-200 bg-white text-zinc-700 hover:border-zinc-800 active:scale-95 transition-all"
-            >
-              Haan ✓
-            </button>
-            <button
-              onClick={() => {
-                const updated = {
-                  ...formData,
-                  _isFemaleConfirmed: false,
-                  _askedFemaleQuestion: true,
-                  menstrual_cycle: null,
-                  pregnancy_related: null,
-                };
-                updateForm(updated);
-                advance(updated);
-              }}
-              className="flex-1 h-20 rounded-2xl text-xl font-bold border-2 border-zinc-200 bg-white text-zinc-700 hover:border-zinc-800 active:scale-95 transition-all"
-            >
-              Nahi ✗
-            </button>
-          </div>
-        </div>
-      </QuestionCard>
-    );
-  }
-
-  if (!question) return null;
-
   function renderQuestion() {
     if (!question) return null;
 
     switch (question.id) {
-      // Q1 — Age
       case "q1":
         return (
           <NumberInput
@@ -145,7 +88,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q2 — Duration
       case "q2":
         return (
           <SingleSelect
@@ -159,7 +101,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q3 — Family history
       case "q3":
         return (
           <MultiSelect
@@ -174,7 +115,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q4 — Pattern
       case "q4":
         return (
           <MultiSelect
@@ -196,7 +136,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q5 — Diagnosed conditions
       case "q5":
         return (
           <MultiSelect
@@ -208,17 +147,31 @@ export default function IntakeFlow() {
               const updated = {
                 ...formData,
                 diagnosed_conditions: vals as any,
-                _isFemaleConfirmed: hasPCOS
-                  ? true
-                  : formData._isFemaleConfirmed,
+                _isFemaleConfirmed: hasPCOS ? true : formData._isFemaleConfirmed,
               };
               updateForm(updated);
-              advance(updated, vals); // pass answer
+              advance(updated, vals);
             }}
           />
         );
 
-      // Q6 — Menstrual cycle (female only)
+      // THE NEW SILENT DEMOGRAPHIC CHECK
+      case "q_sex":
+        return (
+          <SingleSelect
+            options={question.options!}
+            defaultValue={formData._isFemaleConfirmed ? "Female" : formData._isFemaleConfirmed === false ? "Male" : null}
+            onAnswer={(val) => {
+              const updated = {
+                ...formData,
+                _isFemaleConfirmed: val === "Female",
+              };
+              updateForm(updated);
+              advance(updated);
+            }}
+          />
+        );
+
       case "q6":
         return (
           <SingleSelect
@@ -232,7 +185,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q7 — Pregnancy (female only)
       case "q7":
         return (
           <SingleSelect
@@ -246,7 +198,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q8 — Acne / oily skin
       case "q8":
         return (
           <YesNo
@@ -259,7 +210,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q9 — Excess body/facial hair
       case "q9":
         return (
           <YesNo
@@ -272,21 +222,28 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q10 — Past 6 months triggers
+      // THE TASTE LOGIC: CROSS-POLLINATION
       case "q10":
+        const inferredTriggers: string[] = [];
+        
+        // If they had postpartum hair loss recently, we automatically infer stress/trauma
+        if (formData.pregnancy_related === "Postpartum <1 year") {
+          inferredTriggers.push("High stress or emotional trauma");
+        }
+
         return (
           <MultiSelect
             options={question.options!}
             defaultValue={formData.past_6_months}
+            inferredOptions={inferredTriggers} // Pass the magic array down
             onAnswer={(vals) => {
               const updated = { ...formData, past_6_months: vals as any };
               updateForm(updated);
-              advance(updated, vals); // pass answer
+              advance(updated, vals);
             }}
           />
         );
 
-      // Q11 — Habits (complex flow)
       case "q11":
         return (
           <HabitsFlow
@@ -299,7 +256,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q12 — Products (complex flow)
       case "q12":
         return (
           <ProductsFlow
@@ -312,7 +268,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q13 — Procedures (complex flow)
       case "q13":
         return (
           <ProceduresFlow
@@ -325,7 +280,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q14 — Side effects from past treatment
       case "q14":
         return (
           <YesNo
@@ -344,7 +298,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q15 — Sample type
       case "q15":
         return (
           <SingleSelect
@@ -358,7 +311,6 @@ export default function IntakeFlow() {
           />
         );
 
-      // Q16 — Consent
       case "q16":
         return (
           <YesNo
@@ -366,7 +318,7 @@ export default function IntakeFlow() {
             onAnswer={(val) => {
               const updated = { ...formData, consent: val };
               updateForm(updated);
-              advance(updated, val); // pass answer
+              advance(updated, val);
             }}
           />
         );
@@ -376,28 +328,30 @@ export default function IntakeFlow() {
     }
   }
 
+  if (!question) return null;
+
   return (
-  <QuestionCard
-    section={question.section}
-    progress={progress}
-    ttsText={question.english}
-    onBack={history.length > 0 ? goBack : undefined}
-  >
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={currentId}
-        initial={{ opacity: 0, x: 32 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -32 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
-        className="flex flex-col gap-6 w-full"
-      >
-        <h2 className="text-2xl font-bold text-zinc-800 leading-snug">
-          {question.hinglish}
-        </h2>
-        {renderQuestion()}
-      </motion.div>
-    </AnimatePresence>
-  </QuestionCard>
-)
+    <QuestionCard
+      section={question.section}
+      progress={progress}
+      ttsText={question.english}
+      onBack={history.length > 0 ? goBack : undefined}
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentId}
+          initial={{ opacity: 0, x: 32 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -32 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+          className="flex flex-col gap-6 w-full"
+        >
+          <h2 className="text-2xl font-bold text-zinc-800 leading-snug">
+            {question.hinglish}
+          </h2>
+          {renderQuestion()}
+        </motion.div>
+      </AnimatePresence>
+    </QuestionCard>
+  );
 }

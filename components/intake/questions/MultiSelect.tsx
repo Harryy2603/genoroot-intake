@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 
@@ -9,6 +9,7 @@ interface Props {
   defaultValue?: string[]
   exclusiveOption?: string
   illustrations?: Record<string, string>
+  inferredOptions?: string[] // NEW PROP
 }
 
 export default function MultiSelect({
@@ -17,12 +18,23 @@ export default function MultiSelect({
   defaultValue = [],
   exclusiveOption,
   illustrations,
+  inferredOptions = [],
 }: Props) {
   const [selected, setSelected] = useState<string[]>(defaultValue)
 
+  // Ensure inferred options are automatically selected on mount if not already
+  useEffect(() => {
+    if (inferredOptions.length > 0) {
+      const toAdd = inferredOptions.filter(opt => !selected.includes(opt))
+      if (toAdd.length > 0) {
+        setSelected(prev => [...prev, ...toAdd])
+      }
+    }
+  }, [inferredOptions])
+
   function toggle(option: string) {
     if (typeof window !== "undefined" && window.navigator?.vibrate) {
-      window.navigator.vibrate(30) 
+      window.navigator.vibrate(30)
     }
 
     if (option === exclusiveOption) {
@@ -49,6 +61,7 @@ export default function MultiSelect({
       <div className={hasIllustrations ? "grid grid-cols-2 gap-3" : "flex flex-wrap gap-2"}>
         {options.map((option) => {
           const isSelected = selected.includes(option)
+          const isInferred = inferredOptions.includes(option)
           const imgSrc = illustrations?.[option]
 
           if (imgSrc) {
@@ -78,13 +91,22 @@ export default function MultiSelect({
             <button
               key={option}
               onClick={() => toggle(option)}
-              className={`px-5 py-3 rounded-2xl text-sm font-medium border-2 transition-all duration-200 active:scale-95 text-left
+              className={`relative px-5 py-3 rounded-2xl text-sm font-medium border-2 transition-all duration-200 active:scale-95 text-left flex flex-col gap-1
                 ${isSelected
                   ? "border-zinc-800 bg-zinc-800 text-white shadow-md scale-[0.98]"
                   : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
                 }`}
             >
-              {option} {isSelected && "✓"}
+              <div className="flex items-center justify-between w-full gap-4">
+                <span>{option}</span>
+                {isSelected && <span>✓</span>}
+              </div>
+              {/* THE MAGIC BADGE */}
+              {isInferred && (
+                <span className={`text-[10px] px-2 py-0.5 rounded-full w-fit ${isSelected ? "bg-white/20 text-white" : "bg-purple-100 text-purple-700"}`}>
+                  ✨ Inferred from previous answer
+                </span>
+              )}
             </button>
           )
         })}

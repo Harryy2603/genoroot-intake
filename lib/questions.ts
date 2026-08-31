@@ -4,20 +4,20 @@ import { FormData } from "./types"
 export type QuestionId =
   | "q1" | "q2" | "q3" | "q4"        // Section A
   | "q5"                               // Section B start
-  | "q_female_check"                   // Gender inference question — shown only if ambiguous
+  | "q_sex"                            // Silent demographic inference
   | "q6" | "q7"                        // Female only
   | "q8" | "q9"                        // Section B end
   | "q10" | "q11"                      // Section C
-  | "q12" | "q13" | "q14"             // Section D
+  | "q12" | "q13" | "q14"              // Section D
   | "q15" | "q16"                      // Section E
   | "summary"                          // Final screen
 
 export interface Question {
   id: QuestionId
   section: string
-  hinglish: string          // Patient-facing text
-  english: string           // For TTS (cleaner pronunciation)
-  type: "number" | "single" | "multi" | "yesno" | "habits" | "products" | "procedures" | "voice" | "female_check" | "summary"
+  hinglish: string
+  english: string
+  type: "number" | "single" | "multi" | "yesno" | "habits" | "products" | "procedures" | "voice" | "summary"
   options?: string[]
 }
 
@@ -81,11 +81,12 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    id: "q_female_check",
+    id: "q_sex",
     section: "B",
-    hinglish: "Kya periods ya pregnancy se related questions aap par apply hote hain?",
-    english: "Do questions about periods or pregnancy apply to you?",
-    type: "female_check",
+    hinglish: "Medical accuracy ke liye, aapka biological sex kya hai?",
+    english: "For medical accuracy, what is your biological sex?",
+    type: "single",
+    options: ["Male", "Female"],
   },
   {
     id: "q6",
@@ -195,17 +196,14 @@ export function getNextQuestion(
     case "q5": {
       const inferred = inferGender(formData)
       if (inferred === true) {
-        return "q6"
+        return "q6" // Known female -> skip demographic question
       }
-      if (inferred === null && !formData._askedFemaleQuestion) {
-        return "q_female_check"
-      }
-      return "q8"
+      return "q_sex" // Ambiguous -> ask demographic gently
     }
 
-    case "q_female_check": {
+    case "q_sex": {
       if (formData._isFemaleConfirmed === true) return "q6"
-      return "q8"
+      return "q8" // Known male -> skip Q6 and Q7 entirely
     }
 
     case "q6": return "q7"
@@ -225,7 +223,7 @@ export function getNextQuestion(
 
 const QUESTION_ORDER: QuestionId[] = [
   "q1", "q2", "q3", "q4", "q5",
-  "q_female_check", "q6", "q7",
+  "q_sex", "q6", "q7",
   "q8", "q9", "q10", "q11",
   "q12", "q13", "q14", "q15", "q16",
   "summary"
