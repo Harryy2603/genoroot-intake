@@ -1,8 +1,6 @@
-# GenoRoot Intake — Haiku Studio Take-Home
+# GenoRoot Intake
 
-Hey Nikhil, 
-
-Thanks for the prompt. When looking at the initial state of clinic software, the biggest issue is that we force patients to do data entry. My focus for this build was stripping away every ounce of UI friction so a 55-year-old on a phone feels like the app is doing the heavy lifting.
+When looking at the initial state of clinic software, the biggest issue is that we force patients to do data entry. My focus for this build was stripping away every ounce of UI friction so a 55-year-old on a phone feels like the app is doing the heavy lifting.
 
 ## 🚀 How to Run It
 
